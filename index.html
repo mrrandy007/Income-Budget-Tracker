@@ -1,0 +1,2506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Income Budget Tracker • Complete Financial Manager</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #667eea;
+            --primary-light: #7c93f5;
+            --primary-dark: #5a67d8;
+            --secondary: #9f7aea;
+            --accent: #ed64a6;
+            --success: #48bb78;
+            --warning: #f6ad55;
+            --danger: #f56565;
+            --info: #4299e1;
+            
+            --background: #f8fafc;
+            --surface: #ffffff;
+            --surface-alt: #f1f5f9;
+            --text-primary: #2d3748;
+            --text-secondary: #718096;
+            --text-light: #a0aec0;
+            
+            --border: #e2e8f0;
+            --shadow: rgba(0, 0, 0, 0.05);
+            --shadow-hover: rgba(102, 126, 234, 0.1);
+            
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --radius-xl: 20px;
+            
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+        }
+        
+        body {
+            background-color: var(--background);
+            color: var(--text-primary);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+        
+        .app-header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            border-radius: var(--radius-xl);
+            padding: 32px;
+            margin-bottom: 32px;
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.15);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .app-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -20%;
+            width: 300px;
+            height: 300px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+        }
+        
+        .header-content {
+            position: relative;
+            z-index: 1;
+        }
+        
+        .app-header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        
+        .app-header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            max-width: 600px;
+        }
+        
+        .app-tagline {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            padding: 8px 16px;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            margin-top: 16px;
+        }
+        
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+        
+        @media (max-width: 1024px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .card {
+            background: var(--surface);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            box-shadow: 0 4px 20px var(--shadow);
+            border: 1px solid var(--border);
+            transition: var(--transition);
+        }
+        
+        .card:hover {
+            box-shadow: 0 8px 30px var(--shadow-hover);
+            transform: translateY(-4px);
+        }
+        
+        .card-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .card-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 16px;
+            font-size: 1.5rem;
+            color: white;
+        }
+        
+        .card-icon.primary { background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%); }
+        .card-icon.success { background: linear-gradient(135deg, var(--success) 0%, #68d391 100%); }
+        .card-icon.warning { background: linear-gradient(135deg, var(--warning) 0%, #fbd38d 100%); }
+        .card-icon.danger { background: linear-gradient(135deg, var(--danger) 0%, #fc8181 100%); }
+        .card-icon.info { background: linear-gradient(135deg, var(--info) 0%, #63b3ed 100%); }
+        
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        
+        .card-subtitle {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+        
+        .overview-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+            margin-bottom: 32px;
+        }
+        
+        .overview-card {
+            background: var(--surface);
+            border-radius: var(--radius-md);
+            padding: 24px;
+            display: flex;
+            align-items: center;
+            box-shadow: 0 4px 15px var(--shadow);
+            transition: var(--transition);
+        }
+        
+        .overview-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px var(--shadow-hover);
+        }
+        
+        .overview-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 20px;
+            font-size: 1.5rem;
+            color: white;
+        }
+        
+        .overview-content h3 {
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+        
+        .overview-content .amount {
+            font-size: 1.75rem;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+        
+        .overview-content .change {
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+        
+        .change.positive { color: var(--success); }
+        .change.negative { color: var(--danger); }
+        
+        .chat-container {
+            height: 400px;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            background: var(--surface-alt);
+            border-radius: var(--radius-md);
+            margin-bottom: 20px;
+        }
+        
+        .message {
+            margin-bottom: 16px;
+            padding: 16px;
+            border-radius: var(--radius-md);
+            max-width: 80%;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .message.user {
+            background: linear-gradient(135deg, var(--primary-light) 0%, var(--primary) 100%);
+            color: white;
+            margin-left: auto;
+            border-bottom-right-radius: 4px;
+        }
+        
+        .message.assistant {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            margin-right: auto;
+            border-bottom-left-radius: 4px;
+        }
+        
+        .message.ai {
+            background: linear-gradient(135deg, #c6f6d5 0%, #9ae6b4 100%);
+            border-left: 4px solid var(--success);
+        }
+        
+        .message.system {
+            background: linear-gradient(135deg, #e9d8fd 0%, #d6bcfa 100%);
+            border-left: 4px solid var(--secondary);
+            font-size: 0.9rem;
+        }
+        
+        .message.warning {
+            background: linear-gradient(135deg, #fed7d7 0%, #feb2b2 100%);
+            border-left: 4px solid var(--danger);
+        }
+        
+        .message-time {
+            font-size: 0.75rem;
+            opacity: 0.7;
+            margin-top: 8px;
+            text-align: right;
+        }
+        
+        .chat-input-container {
+            display: flex;
+            gap: 12px;
+        }
+        
+        .chat-input {
+            flex: 1;
+            padding: 16px 20px;
+            border: 2px solid var(--border);
+            border-radius: var(--radius-md);
+            font-size: 1rem;
+            transition: var(--transition);
+            background: var(--surface);
+        }
+        
+        .chat-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .send-btn {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            border: none;
+            border-radius: var(--radius-md);
+            padding: 0 24px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .send-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.2);
+        }
+        
+        .analysis-container {
+            max-height: 400px;
+            overflow-y: auto;
+            padding-right: 8px;
+        }
+        
+        .insight-item {
+            background: var(--surface);
+            border-radius: var(--radius-md);
+            padding: 20px;
+            margin-bottom: 16px;
+            border-left: 4px solid;
+            box-shadow: 0 2px 10px var(--shadow);
+            transition: var(--transition);
+        }
+        
+        .insight-item:hover {
+            transform: translateX(4px);
+        }
+        
+        .insight-item.positive { border-left-color: var(--success); }
+        .insight-item.warning { border-left-color: var(--warning); }
+        .insight-item.danger { border-left-color: var(--danger); }
+        .insight-item.info { border-left-color: var(--info); }
+        
+        .insight-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        
+        .insight-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 12px;
+            font-size: 1rem;
+            color: white;
+        }
+        
+        .insight-content {
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+        
+        .allocation-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .allocation-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px;
+            background: var(--surface-alt);
+            border-radius: var(--radius-md);
+            transition: var(--transition);
+        }
+        
+        .allocation-item:hover {
+            background: var(--surface);
+            transform: translateY(-2px);
+        }
+        
+        .allocation-info {
+            display: flex;
+            align-items: center;
+            flex: 1;
+        }
+        
+        .allocation-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 16px;
+            color: white;
+            font-size: 1.1rem;
+        }
+        
+        .allocation-details {
+            flex: 1;
+        }
+        
+        .allocation-name {
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        
+        .allocation-percentage {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+        
+        .allocation-bar {
+            flex: 1;
+            height: 8px;
+            background: var(--border);
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 0 16px;
+            max-width: 150px;
+        }
+        
+        .allocation-progress {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 1s ease-in-out;
+        }
+        
+        .allocation-amount {
+            font-weight: 600;
+            min-width: 100px;
+            text-align: right;
+        }
+        
+        .quick-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 24px;
+        }
+        
+        .action-btn {
+            background: var(--surface);
+            border: 2px solid var(--border);
+            color: var(--text-primary);
+            border-radius: var(--radius-md);
+            padding: 12px 20px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .action-btn:hover {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+        
+        .action-btn.primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            border: none;
+        }
+        
+        .transactions-section {
+            background: var(--surface);
+            border-radius: var(--radius-lg);
+            padding: 32px;
+            margin-top: 32px;
+            box-shadow: 0 4px 20px var(--shadow);
+        }
+        
+        .transactions-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+        
+        .transactions-header h2 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .add-btn {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            border: none;
+            border-radius: var(--radius-md);
+            padding: 12px 24px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .add-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.2);
+        }
+        
+        .transaction-list {
+            max-height: 400px;
+            overflow-y: auto;
+            padding-right: 8px;
+        }
+        
+        .transaction-item {
+            display: flex;
+            align-items: center;
+            padding: 20px;
+            border-bottom: 1px solid var(--border);
+            transition: var(--transition);
+        }
+        
+        .transaction-item:hover {
+            background: var(--surface-alt);
+            border-radius: var(--radius-md);
+        }
+        
+        .transaction-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 16px;
+            font-size: 1.2rem;
+            color: white;
+        }
+        
+        .transaction-details {
+            flex: 1;
+        }
+        
+        .transaction-title {
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        
+        .transaction-category {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+        
+        .transaction-date {
+            font-size: 0.875rem;
+            color: var(--text-light);
+        }
+        
+        .transaction-amount {
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+        
+        .transaction-amount.income { color: var(--success); }
+        .transaction-amount.expense { color: var(--danger); }
+        
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 20px;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        .modal-content {
+            background: var(--surface);
+            border-radius: var(--radius-xl);
+            width: 100%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 32px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
+            animation: slideUp 0.3s ease;
+        }
+        
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(40px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+        
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: var(--text-light);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .close-modal:hover {
+            color: var(--danger);
+            transform: rotate(90deg);
+        }
+        
+        .form-group {
+            margin-bottom: 24px;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid var(--border);
+            border-radius: var(--radius-md);
+            font-size: 1rem;
+            transition: var(--transition);
+            background: var(--surface);
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .radio-group {
+            display: flex;
+            gap: 20px;
+        }
+        
+        .radio-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+        
+        .radio-label input[type="radio"] {
+            accent-color: var(--primary);
+        }
+        
+        .submit-btn {
+            width: 100%;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            border: none;
+            border-radius: var(--radius-md);
+            padding: 16px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            margin-top: 8px;
+        }
+        
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.2);
+        }
+        
+        .command-examples {
+            background: var(--surface-alt);
+            border-radius: var(--radius-md);
+            padding: 16px;
+            margin-top: 20px;
+        }
+        
+        .command-examples h4 {
+            color: var(--primary);
+            margin-bottom: 12px;
+            font-size: 0.95rem;
+        }
+        
+        .command-examples ul {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .command-examples li {
+            padding: 8px 0;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+        
+        .command-examples li:last-child {
+            border-bottom: none;
+        }
+        
+        .command-examples code {
+            background: var(--surface);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: monospace;
+            color: var(--primary);
+            font-size: 0.85rem;
+        }
+        
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid var(--border);
+            border-top: 3px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 10px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .status-indicator {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+        
+        .status-indicator.online {
+            background: var(--success);
+            box-shadow: 0 0 10px var(--success);
+        }
+        
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: var(--surface-alt);
+            border-radius: 10px;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary-light);
+            border-radius: 10px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary);
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 16px;
+            }
+            
+            .app-header {
+                padding: 24px;
+            }
+            
+            .app-header h1 {
+                font-size: 2rem;
+            }
+            
+            .overview-cards {
+                grid-template-columns: 1fr;
+            }
+            
+            .card {
+                padding: 20px;
+            }
+            
+            .allocation-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .allocation-item {
+                flex-wrap: wrap;
+                gap: 12px;
+            }
+            
+            .allocation-bar {
+                max-width: 100%;
+                order: 3;
+                margin: 8px 0;
+            }
+            
+            .allocation-amount {
+                text-align: left;
+            }
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <header class="app-header">
+            <div class="header-content">
+                <h1>
+                    <i class="fas fa-seedling"></i>
+                    Income Budget Tracker
+                </h1>
+                <p>Complete financial management with advanced AI assistant </p>
+                <div class="app-tagline">
+                    <i class="fas fa-sparkles"></i>
+                </div>
+            </div>
+        </header>
+        
+        <!-- Financial Overview -->
+        <div class="overview-cards">
+            <div class="overview-card">
+                <div class="overview-icon" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                    <i class="fas fa-wallet"></i>
+                </div>
+                <div class="overview-content">
+                    <h3>Total Balance</h3>
+                    <div class="amount" id="totalBalance">$0.00</div>
+                    <div class="change positive" id="balanceChange">
+                        <i class="fas fa-arrow-up"></i>
+                        Loading...
+                    </div>
+                </div>
+            </div>
+            
+            <div class="overview-card">
+                <div class="overview-icon" style="background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);">
+                    <i class="fas fa-money-bill-wave"></i>
+                </div>
+                <div class="overview-content">
+                    <h3>Monthly Income</h3>
+                    <div class="amount" id="monthlyIncome">$0.00</div>
+                    <div class="change positive">
+                        <i class="fas fa-calendar-alt"></i>
+                        This month
+                    </div>
+                </div>
+            </div>
+            
+            <div class="overview-card">
+                <div class="overview-icon" style="background: linear-gradient(135deg, #f56565 0%, #e53e3e 100%);">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+                <div class="overview-content">
+                    <h3>Monthly Expenses</h3>
+                    <div class="amount" id="monthlyExpenses">$0.00</div>
+                    <div class="change negative" id="expenseChange">
+                        <i class="fas fa-arrow-down"></i>
+                        Loading...
+                    </div>
+                </div>
+            </div>
+            
+            <div class="overview-card">
+                <div class="overview-icon" style="background: linear-gradient(135deg, #9f7aea 0%, #805ad5 100%);">
+                    <i class="fas fa-piggy-bank"></i>
+                </div>
+                <div class="overview-content">
+                    <h3>Savings Goal</h3>
+                    <div class="amount" id="savingsGoal">$0.00</div>
+                    <div class="change positive">
+                        <i class="fas fa-check-circle"></i>
+                        0% achieved
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Main Dashboard -->
+        <div class="dashboard">
+            <!-- AI Assistant Card -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon primary">
+                        <i class="fas fa-robot"></i>
+                    </div>
+                    <div>
+                        <div class="card-title">Bloom Assistant</div>
+                        <div class="card-subtitle">
+                            <span class="status-indicator online"></span>
+                            Try: "reset all" or "help reset"
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="chat-container">
+                    <div class="chat-messages" id="chatMessages">
+                        <div class="message assistant">
+                            <p>Hello! 👋 I'm Bloom, your friendly budgeting assistant. I can help you track expenses, adjust allocations, and manage your finances.</p>
+                            <div class="message-time">Just now</div>
+                        </div>
+                        
+                        <div class="message system">
+                            <p><strong>Try these commands:</strong><br>
+                            • "Add $500 income" or "Add $200 expense"<br>
+                            • "Adjust rent to $1500" or "Set savings to 15%"<br>
+                            • "Add new category for transportation"<br>
+                            • "Show summary" or "Analyze spending"<br>
+                            • <strong>"Reset all"</strong> or <strong>"Reset transactions"</strong></p>
+                            <div class="message-time">Tip</div>
+                        </div>
+                    </div>
+                    
+                    <div class="chat-input-container">
+                        <input type="text" class="chat-input" id="chatInput" placeholder="Type commands like 'Add $500 income' or 'Reset all...'">
+                        <button class="send-btn" id="sendBtn">
+                            <i class="fas fa-paper-plane"></i>
+                            Send
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="quick-actions">
+                    <button class="action-btn" id="addIncomeBtn">
+                        <i class="fas fa-plus-circle"></i>
+                        Add Income
+                    </button>
+                    <button class="action-btn" id="addExpenseBtn">
+                        <i class="fas fa-minus-circle"></i>
+                        Add Expense
+                    </button>
+                    <button class="action-btn" id="analyzeBtn">
+                        <i class="fas fa-search-dollar"></i>
+                        Analyze
+                    </button>
+                    <button class="action-btn warning" id="resetAllBtn">
+                        <i class="fas fa-trash-alt"></i>
+                        Reset All
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Financial Analysis Card -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon success">
+                        <i class="fas fa-chart-pie"></i>
+                    </div>
+                    <div>
+                        <div class="card-title">Smart Analysis</div>
+                        <div class="card-subtitle">AI-powered insights & recommendations</div>
+                    </div>
+                </div>
+                
+                <div class="analysis-container" id="analysisContent">
+                    <div class="insight-item info">
+                        <div class="insight-header">
+                            <div class="insight-icon" style="background: linear-gradient(135deg, #4299e1 0%, #3182ce 100%);">
+                                <i class="fas fa-lightbulb"></i>
+                            </div>
+                            <h4>Welcome to Bloom Budget!</h4>
+                        </div>
+                        <div class="insight-content">
+                            Start by adding your income and expenses. I'll provide personalized insights to help you manage your money better.
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="quick-actions">
+                    <button class="action-btn" id="forecastBtn">
+                        <i class="fas fa-chart-line"></i>
+                        Forecast
+                    </button>
+                    <button class="action-btn" id="optimizeBtn">
+                        <i class="fas fa-magic"></i>
+                        Optimize
+                    </button>
+                    <button class="action-btn primary" id="autoAllocateBtn">
+                        <i class="fas fa-bolt"></i>
+                        Auto-Allocate
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Income Allocation -->
+        <div class="card">
+            <div class="card-header">
+                <div class="card-icon info">
+                    <i class="fas fa-chart-bar"></i>
+                </div>
+                <div>
+                    <div class="card-title">Income Allocation</div>
+                    <div class="card-subtitle">Automatically distributed across categories (Chat to adjust)</div>
+                </div>
+            </div>
+            
+            <div class="allocation-grid" id="allocationGrid">
+                <!-- Allocation items will be dynamically added here -->
+            </div>
+            
+            <div class="command-examples">
+                <h4><i class="fas fa-lightbulb"></i> Chat commands for reset options:</h4>
+                <ul>
+                    <li><code>reset all</code> - Clear all data & restore defaults</li>
+                    <li><code>reset transactions</code> - Clear only transaction history</li>
+                    <li><code>reset allocations</code> - Reset allocations to defaults</li>
+                    <li><code>help reset</code> - Show all reset options</li>
+                    <li><code>load sample data</code> - Load demonstration data</li>
+                </ul>
+            </div>
+        </div>
+        
+        <!-- Transactions Section -->
+        <div class="transactions-section">
+            <div class="transactions-header">
+                <h2><i class="fas fa-history"></i> Transaction History</h2>
+                <div>
+                    <button class="action-btn warning" id="resetTransBtn" style="margin-right: 10px;">
+                        <i class="fas fa-trash"></i>
+                        Clear Transactions
+                    </button>
+                    <button class="add-btn" id="addTransactionBtn">
+                        <i class="fas fa-plus"></i>
+                        Add Transaction
+                    </button>
+                </div>
+            </div>
+            
+            <div class="transaction-list" id="transactionList">
+                <!-- Transactions will be loaded here -->
+            </div>
+        </div>
+    </div>
+    
+    <!-- Add Transaction Modal -->
+    <div class="modal" id="transactionModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Add Transaction</h2>
+                <button class="close-modal" id="closeModal">&times;</button>
+            </div>
+            
+            <form id="transactionForm">
+                <div class="form-group">
+                    <label class="form-label">Transaction Type</label>
+                    <div class="radio-group">
+                        <label class="radio-label">
+                            <input type="radio" name="transactionType" value="income" checked>
+                            <span>Income</span>
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="transactionType" value="expense">
+                            <span>Expense</span>
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Category</label>
+                    <select class="form-control" id="transactionCategory">
+                        <option value="salary">Salary</option>
+                        <option value="freelance">Freelance</option>
+                        <option value="investment">Investment</option>
+                        <option value="rent">Rent & Housing</option>
+                        <option value="essentials">Daily Essentials</option>
+                        <option value="utilities">Utilities</option>
+                        <option value="health">Health & Wellness</option>
+                        <option value="entertainment">Entertainment</option>
+                        <option value="savings">Savings</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Amount ($)</label>
+                    <input type="number" class="form-control" id="transactionAmount" step="0.01" min="0" placeholder="0.00" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Description</label>
+                    <input type="text" class="form-control" id="transactionDescription" placeholder="What was this for?" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Date</label>
+                    <input type="date" class="form-control" id="transactionDate" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="radio-label">
+                        <input type="checkbox" id="autoAllocateCheckbox" checked>
+                        <span>Auto-allocate this income to budget categories</span>
+                    </label>
+                </div>
+                
+                <button type="submit" class="submit-btn">
+                    <i class="fas fa-check-circle"></i>
+                    Save Transaction
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Reset Confirmation Modal -->
+    <div class="modal" id="resetModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-exclamation-triangle"></i> Confirm Reset</h2>
+                <button class="close-modal" id="closeResetModal">&times;</button>
+            </div>
+            
+            <div class="form-group">
+                <p id="resetMessage">Are you sure you want to reset all data? This action cannot be undone.</p>
+            </div>
+            
+            <div class="form-group">
+                <div class="radio-group">
+                    <label class="radio-label">
+                        <input type="radio" name="resetType" id="resetAll" value="all" checked>
+                        <span>Reset All Data</span>
+                    </label>
+                    <label class="radio-label">
+                        <input type="radio" name="resetType" id="resetTransactions" value="transactions">
+                        <span>Reset Only Transactions</span>
+                    </label>
+                    <label class="radio-label">
+                        <input type="radio" name="resetType" id="resetAllocations" value="allocations">
+                        <span>Reset Only Allocations</span>
+                    </label>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label class="radio-label">
+                    <input type="checkbox" id="resetConfirmation">
+                    <span>I understand this will delete my data</span>
+                </label>
+            </div>
+            
+            <div style="display: flex; gap: 12px; margin-top: 24px;">
+                <button class="action-btn" id="cancelReset" style="flex: 1;">
+                    <i class="fas fa-times"></i>
+                    Cancel
+                </button>
+                <button class="submit-btn danger" id="confirmReset" style="flex: 1; background: linear-gradient(135deg, #f56565 0%, #e53e3e 100%);">
+                    <i class="fas fa-trash-alt"></i>
+                    Confirm Reset
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================
+        // COMPLETE BUDGET TRACKER WITH RESET OPTIONS
+        // ============================================
+
+        // Core data storage
+        let transactions = [];
+        let allocations = {
+            rent: {
+                name: "Rent & Housing",
+                percentage: 30,
+                fixedAmount: 0,
+                type: "percentage",
+                icon: "fas fa-home",
+                color: "#667eea",
+                spent: 0
+            },
+            essentials: {
+                name: "Daily Essentials",
+                percentage: 25,
+                fixedAmount: 0,
+                type: "percentage",
+                icon: "fas fa-shopping-basket",
+                color: "#48bb78",
+                spent: 0
+            },
+            utilities: {
+                name: "Utilities",
+                percentage: 10,
+                fixedAmount: 0,
+                type: "percentage",
+                icon: "fas fa-bolt",
+                color: "#4299e1",
+                spent: 0
+            },
+            health: {
+                name: "Health & Wellness",
+                percentage: 15,
+                fixedAmount: 0,
+                type: "percentage",
+                icon: "fas fa-heartbeat",
+                color: "#ed64a6",
+                spent: 0
+            },
+            savings: {
+                name: "Savings & Emergency",
+                percentage: 10,
+                fixedAmount: 0,
+                type: "percentage",
+                icon: "fas fa-piggy-bank",
+                color: "#9f7aea",
+                spent: 0
+            },
+            entertainment: {
+                name: "Entertainment",
+                percentage: 10,
+                fixedAmount: 0,
+                type: "percentage",
+                icon: "fas fa-film",
+                color: "#f6ad55",
+                spent: 0
+            }
+        };
+
+        // Default allocations for reset
+        const defaultAllocations = JSON.parse(JSON.stringify(allocations));
+
+        // Reset state tracking
+        let resetState = {
+            pending: false,
+            type: null,
+            confirmationRequired: false
+        };
+
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set current date in form
+            document.getElementById('transactionDate').valueAsDate = new Date();
+            
+            // Load all data
+            loadAllData();
+            
+            // Set up event listeners
+            setupEventListeners();
+            
+            // Add welcome message
+            setTimeout(() => {
+                addSystemMessage("💡 **Quick Start:** Add your first transaction using the buttons or chat. Try: 'Add $500 income' or type 'help reset' for reset options");
+            }, 1000);
+        });
+
+        // ============================================
+        // DATA MANAGEMENT
+        // ============================================
+
+        // Load all data from localStorage
+        function loadAllData() {
+            // Load transactions
+            const savedTransactions = localStorage.getItem('budgetTransactions');
+            if (savedTransactions) {
+                transactions = JSON.parse(savedTransactions);
+            }
+            
+            // Load allocations
+            const savedAllocations = localStorage.getItem('budgetAllocations');
+            if (savedAllocations) {
+                allocations = JSON.parse(savedAllocations);
+            }
+            
+            // Load chat history
+            const savedChat = localStorage.getItem('chatHistory');
+            if (savedChat) {
+                document.getElementById('chatMessages').innerHTML = savedChat;
+            }
+            
+            // Update UI
+            updateFinancialOverview();
+            loadTransactions();
+            updateAllocationDisplay();
+            generateAIInsights();
+        }
+
+        // Save all data to localStorage
+        function saveAllData() {
+            localStorage.setItem('budgetTransactions', JSON.stringify(transactions));
+            localStorage.setItem('budgetAllocations', JSON.stringify(allocations));
+            
+            // Save chat history (last 20 messages)
+            const chatMessages = document.getElementById('chatMessages');
+            const messages = chatMessages.querySelectorAll('.message');
+            const recentMessages = Array.from(messages).slice(-20);
+            chatMessages.innerHTML = '';
+            recentMessages.forEach(msg => chatMessages.appendChild(msg));
+            localStorage.setItem('chatHistory', chatMessages.innerHTML);
+        }
+
+        // ============================================
+        // RESET FUNCTIONS
+        // ============================================
+
+        // Reset all data
+        function resetAllData() {
+            // Clear transactions
+            transactions = [];
+            
+            // Reset allocations to defaults
+            allocations = JSON.parse(JSON.stringify(defaultAllocations));
+            
+            // Clear chat history except initial messages
+            const chatMessages = document.getElementById('chatMessages');
+            const initialMessages = Array.from(chatMessages.querySelectorAll('.message')).slice(0, 2);
+            chatMessages.innerHTML = '';
+            initialMessages.forEach(msg => chatMessages.appendChild(msg));
+            
+            // Update UI
+            updateFinancialOverview();
+            loadTransactions();
+            updateAllocationDisplay();
+            generateAIInsights();
+            saveAllData();
+            
+            addMessage("✅ **All data has been reset!** Starting fresh with default allocations. You can now add your own transactions.", 'assistant');
+            addSystemMessage("💡 **Tip:** Try 'Add $500 income' or 'Add $200 expense for groceries' to get started with your new budget.");
+        }
+
+        // Reset only transactions
+        function resetTransactions() {
+            // Clear transactions
+            transactions = [];
+            
+            // Update UI
+            updateFinancialOverview();
+            loadTransactions();
+            generateAIInsights();
+            saveAllData();
+            
+            addMessage("✅ **Transaction history cleared!** Allocations remain unchanged. You can now add new transactions.", 'assistant');
+        }
+
+        // Reset only allocations
+        function resetAllocations() {
+            // Reset allocations to defaults
+            allocations = JSON.parse(JSON.stringify(defaultAllocations));
+            
+            // Update UI
+            updateAllocationDisplay();
+            updateFinancialOverview();
+            saveAllData();
+            
+            addMessage("✅ **Allocations reset to defaults!** Your transaction history remains intact.", 'assistant');
+        }
+
+        // Open reset confirmation modal
+        function openResetModal(type = 'all') {
+            const resetModal = document.getElementById('resetModal');
+            const resetMessage = document.getElementById('resetMessage');
+            
+            // Set message based on reset type
+            switch(type) {
+                case 'all':
+                    resetMessage.textContent = "Are you sure you want to reset ALL data? This will delete all transactions and reset allocations to defaults. This action cannot be undone.";
+                    document.getElementById('resetAll').checked = true;
+                    break;
+                case 'transactions':
+                    resetMessage.textContent = "Are you sure you want to reset only transactions? This will delete all transaction history but keep your allocations. This action cannot be undone.";
+                    document.getElementById('resetTransactions').checked = true;
+                    break;
+                case 'allocations':
+                    resetMessage.textContent = "Are you sure you want to reset only allocations? This will reset all budget allocations to defaults but keep your transaction history. This action cannot be undone.";
+                    document.getElementById('resetAllocations').checked = true;
+                    break;
+            }
+            
+            resetModal.style.display = 'flex';
+        }
+
+        // Close reset confirmation modal
+        function closeResetModal() {
+            document.getElementById('resetModal').style.display = 'none';
+            document.getElementById('resetConfirmation').checked = false;
+        }
+
+        // Process reset command from chat
+        function processResetCommand(command) {
+            command = command.toLowerCase().trim();
+            
+            // Check for different reset types
+            if (command.includes('reset all') || command === 'reset') {
+                // Show confirmation in chat
+                addMessage("⚠️ **Reset All Data Confirmation**\n\nThis will delete ALL transactions and reset allocations to defaults.\n\nType 'YES RESET ALL' to confirm or 'cancel' to abort.", 'assistant');
+                resetState = { pending: true, type: 'all', confirmationRequired: true };
+            }
+            else if (command.includes('reset transactions') || command.includes('clear transactions')) {
+                addMessage("⚠️ **Reset Transactions Confirmation**\n\nThis will delete ALL transaction history but keep your allocations.\n\nType 'YES RESET TRANSACTIONS' to confirm or 'cancel' to abort.", 'assistant');
+                resetState = { pending: true, type: 'transactions', confirmationRequired: true };
+            }
+            else if (command.includes('reset allocations') || command.includes('clear allocations')) {
+                addMessage("⚠️ **Reset Allocations Confirmation**\n\nThis will reset ALL allocations to defaults but keep your transactions.\n\nType 'YES RESET ALLOCATIONS' to confirm or 'cancel' to abort.", 'assistant');
+                resetState = { pending: true, type: 'allocations', confirmationRequired: true };
+            }
+            else if (command.includes('load sample') || command.includes('demo data')) {
+                loadSampleData();
+            }
+            else if (command.includes('help reset')) {
+                showResetHelp();
+            }
+            // Check for confirmation
+            else if (resetState.pending) {
+                if (command.includes('yes reset all') && resetState.type === 'all') {
+                    resetAllData();
+                    resetState.pending = false;
+                }
+                else if (command.includes('yes reset transactions') && resetState.type === 'transactions') {
+                    resetTransactions();
+                    resetState.pending = false;
+                }
+                else if (command.includes('yes reset allocations') && resetState.type === 'allocations') {
+                    resetAllocations();
+                    resetState.pending = false;
+                }
+                else if (command.includes('cancel') || command.includes('abort')) {
+                    addMessage("Reset cancelled. Your data is safe.", 'assistant');
+                    resetState.pending = false;
+                }
+                else {
+                    addMessage("⚠️ Please type the exact confirmation phrase or 'cancel' to abort.", 'assistant');
+                }
+            }
+        }
+
+        // Show reset help
+        function showResetHelp() {
+            let response = "🔄 **Reset Options:**\n\n";
+            response += "**Full Reset:**\n";
+            response += "• `reset all` - Delete everything and start fresh\n";
+            response += "• Confirmation required: 'YES RESET ALL'\n\n";
+            
+            response += "**Partial Reset:**\n";
+            response += "• `reset transactions` - Clear only transaction history\n";
+            response += "• `reset allocations` - Reset allocations to defaults\n";
+            response += "• Confirmation required with exact phrase\n\n";
+            
+            response += "**Data Management:**\n";
+            response += "• `load sample data` - Load demonstration data\n";
+            response += "• `show summary` - View current data status\n";
+            response += "• `export data` - Coming soon!\n\n";
+            
+            response += "**⚠️ Warning:** Resets cannot be undone. Always backup important data.";
+            
+            addMessage(response, 'assistant');
+        }
+
+        // ============================================
+        // SAMPLE DATA FUNCTIONS
+        // ============================================
+
+        // Load sample data
+        function loadSampleData() {
+            // Clear existing data
+            transactions = [];
+            
+            // Add sample transactions
+            const sampleTransactions = [
+                { 
+                    id: 1, 
+                    type: "income", 
+                    category: "salary", 
+                    description: "Monthly Salary", 
+                    amount: 3500, 
+                    date: new Date().toISOString().split('T')[0] 
+                },
+                { 
+                    id: 2, 
+                    type: "expense", 
+                    category: "rent", 
+                    description: "Monthly Rent", 
+                    amount: 1200, 
+                    date: new Date().toISOString().split('T')[0] 
+                },
+                { 
+                    id: 3, 
+                    type: "expense", 
+                    category: "essentials", 
+                    description: "Groceries & Food", 
+                    amount: 450, 
+                    date: new Date().toISOString().split('T')[0] 
+                },
+                { 
+                    id: 4, 
+                    type: "expense", 
+                    category: "utilities", 
+                    description: "Electricity & Internet", 
+                    amount: 180, 
+                    date: new Date().toISOString().split('T')[0] 
+                },
+                { 
+                    id: 5, 
+                    type: "expense", 
+                    category: "health", 
+                    description: "Gym Membership", 
+                    amount: 60, 
+                    date: new Date().toISOString().split('T')[0] 
+                },
+                { 
+                    id: 6, 
+                    type: "expense", 
+                    category: "entertainment", 
+                    description: "Movies & Dining", 
+                    amount: 150, 
+                    date: new Date().toISOString().split('T')[0] 
+                },
+                { 
+                    id: 7, 
+                    type: "expense", 
+                    category: "savings", 
+                    description: "Emergency Fund", 
+                    amount: 350, 
+                    date: new Date().toISOString().split('T')[0] 
+                }
+            ];
+            
+            transactions = sampleTransactions;
+            
+            // Update allocations based on sample income
+            updateAllocationAmounts(3500);
+            
+            // Update UI
+            updateFinancialOverview();
+            loadTransactions();
+            updateAllocationDisplay();
+            generateAIInsights();
+            saveAllData();
+            
+            addMessage("📊 **Sample data loaded!** You now have $3,500 income with various expenses. Try 'Show summary' to see the breakdown.", 'assistant');
+            addSystemMessage("💡 **Try these commands:** 'Adjust rent to $1000', 'Set savings to 20%', or 'Analyze spending'");
+        }
+
+        // ============================================
+        // FINANCIAL OVERVIEW
+        // ============================================
+
+        // Update financial overview
+        function updateFinancialOverview() {
+            const income = calculateTotalIncome();
+            const expenses = calculateTotalExpenses();
+            const balance = income - expenses;
+            const savings = calculateCategoryTotal('savings');
+            
+            // Update overview cards
+            document.getElementById('totalBalance').textContent = `$${balance.toFixed(2)}`;
+            document.getElementById('monthlyIncome').textContent = `$${income.toFixed(2)}`;
+            document.getElementById('monthlyExpenses').textContent = `$${expenses.toFixed(2)}`;
+            document.getElementById('savingsGoal').textContent = `$${savings.toFixed(2)}`;
+            
+            // Update change indicators
+            const balanceChange = document.getElementById('balanceChange');
+            const expenseChange = document.getElementById('expenseChange');
+            
+            if (balance > 0) {
+                balanceChange.className = 'change positive';
+                balanceChange.innerHTML = '<i class="fas fa-arrow-up"></i> In good standing';
+            } else {
+                balanceChange.className = 'change negative';
+                balanceChange.innerHTML = '<i class="fas fa-arrow-down"></i> Review needed';
+            }
+            
+            // Calculate spending ratio
+            const spendingRatio = income > 0 ? (expenses / income) * 100 : 0;
+            if (spendingRatio > 80) {
+                expenseChange.className = 'change negative';
+                expenseChange.innerHTML = `<i class="fas fa-exclamation-triangle"></i> ${spendingRatio.toFixed(0)}% of income`;
+            } else {
+                expenseChange.className = 'change positive';
+                expenseChange.innerHTML = `<i class="fas fa-check-circle"></i> ${spendingRatio.toFixed(0)}% of income`;
+            }
+            
+            // Update allocations with current income
+            updateAllocationAmounts(income);
+        }
+
+        // Calculate total income
+        function calculateTotalIncome() {
+            return transactions
+                .filter(t => t.type === 'income')
+                .reduce((sum, t) => sum + t.amount, 0);
+        }
+
+        // Calculate total expenses
+        function calculateTotalExpenses() {
+            return transactions
+                .filter(t => t.type === 'expense')
+                .reduce((sum, t) => sum + t.amount, 0);
+        }
+
+        // Calculate category total
+        function calculateCategoryTotal(category) {
+            return transactions
+                .filter(t => t.category === category)
+                .reduce((sum, t) => sum + t.amount, 0);
+        }
+
+        // ============================================
+        // TRANSACTION MANAGEMENT
+        // ============================================
+
+        // Load transactions to the list
+        function loadTransactions() {
+            const transactionList = document.getElementById('transactionList');
+            transactionList.innerHTML = '';
+            
+            if (transactions.length === 0) {
+                transactionList.innerHTML = `
+                    <div style="text-align: center; padding: 40px; color: var(--text-secondary);">
+                        <i class="fas fa-receipt" style="font-size: 3rem; margin-bottom: 16px; opacity: 0.3;"></i>
+                        <h3 style="margin-bottom: 8px;">No transactions yet</h3>
+                        <p>Add your first income or expense to get started!</p>
+                        <p style="margin-top: 16px; font-size: 0.9rem; opacity: 0.7;">
+                            Try: <code>load sample data</code> in chat for a demo
+                        </p>
+                    </div>
+                `;
+                return;
+            }
+            
+            // Sort by date (newest first)
+            const sortedTransactions = [...transactions].sort((a, b) => new Date(b.date) - new Date(a.date));
+            
+            // Display transactions
+            sortedTransactions.forEach(transaction => {
+                const transactionItem = document.createElement('div');
+                transactionItem.className = 'transaction-item';
+                
+                // Get icon and color
+                const iconClass = getCategoryIcon(transaction.category);
+                const iconColor = getCategoryColor(transaction.category);
+                const amountClass = transaction.type === 'income' ? 'income' : 'expense';
+                const sign = transaction.type === 'income' ? '+' : '-';
+                
+                // Format date
+                const dateObj = new Date(transaction.date);
+                const formattedDate = dateObj.toLocaleDateString('en-US', { 
+                    month: 'short', 
+                    day: 'numeric',
+                    year: 'numeric'
+                });
+                
+                transactionItem.innerHTML = `
+                    <div class="transaction-icon" style="background: ${iconColor}">
+                        <i class="${iconClass}"></i>
+                    </div>
+                    <div class="transaction-details">
+                        <div class="transaction-title">${transaction.description}</div>
+                        <div class="transaction-category">${formatCategory(transaction.category)}</div>
+                        <div class="transaction-date">${formattedDate}</div>
+                    </div>
+                    <div class="transaction-amount ${amountClass}">
+                        ${sign}$${transaction.amount.toFixed(2)}
+                    </div>
+                `;
+                
+                transactionList.appendChild(transactionItem);
+            });
+        }
+
+        // Get category icon
+        function getCategoryIcon(category) {
+            const icons = {
+                salary: 'fas fa-briefcase',
+                freelance: 'fas fa-laptop-code',
+                investment: 'fas fa-chart-line',
+                rent: 'fas fa-home',
+                essentials: 'fas fa-shopping-basket',
+                utilities: 'fas fa-bolt',
+                health: 'fas fa-heartbeat',
+                entertainment: 'fas fa-film',
+                savings: 'fas fa-piggy-bank',
+                other: 'fas fa-ellipsis-h'
+            };
+            return icons[category] || 'fas fa-money-bill-wave';
+        }
+
+        // Get category color
+        function getCategoryColor(category) {
+            const colors = {
+                salary: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+                freelance: 'linear-gradient(135deg, #4299e1 0%, #3182ce 100%)',
+                investment: 'linear-gradient(135deg, #48bb78 0%, #38a169 100%)',
+                rent: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+                essentials: 'linear-gradient(135deg, #48bb78 0%, #38a169 100%)',
+                utilities: 'linear-gradient(135deg, #4299e1 0%, #3182ce 100%)',
+                health: 'linear-gradient(135deg, #ed64a6 0%, #d53f8c 100%)',
+                entertainment: 'linear-gradient(135deg, #f6ad55 0%, #ed8936 100%)',
+                savings: 'linear-gradient(135deg, #9f7aea 0%, #805ad5 100%)',
+                other: 'linear-gradient(135deg, #a0aec0 0%, #718096 100%)'
+            };
+            return colors[category] || 'linear-gradient(135deg, #a0aec0 0%, #718096 100%)';
+        }
+
+        // Format category name
+        function formatCategory(category) {
+            const names = {
+                salary: 'Salary',
+                freelance: 'Freelance',
+                investment: 'Investment',
+                rent: 'Rent & Housing',
+                essentials: 'Daily Essentials',
+                utilities: 'Utilities',
+                health: 'Health & Wellness',
+                entertainment: 'Entertainment',
+                savings: 'Savings',
+                other: 'Other'
+            };
+            return names[category] || category;
+        }
+
+        // ============================================
+        // ALLOCATION MANAGEMENT
+        // ============================================
+
+        // Update allocation amounts based on income
+        function updateAllocationAmounts(income) {
+            Object.keys(allocations).forEach(key => {
+                const allocation = allocations[key];
+                if (allocation.type === 'percentage') {
+                    allocation.fixedAmount = income * (allocation.percentage / 100);
+                }
+            });
+        }
+
+        // Update allocation display
+        function updateAllocationDisplay() {
+            const allocationGrid = document.getElementById('allocationGrid');
+            allocationGrid.innerHTML = '';
+            
+            const income = calculateTotalIncome();
+            
+            Object.entries(allocations).forEach(([key, allocation]) => {
+                // Calculate spent amount for this category
+                const spent = calculateCategoryTotal(key);
+                const allocated = allocation.fixedAmount;
+                const progress = allocated > 0 ? Math.min(100, (spent / allocated) * 100) : 0;
+                
+                const allocationItem = document.createElement('div');
+                allocationItem.className = 'allocation-item';
+                allocationItem.innerHTML = `
+                    <div class="allocation-info">
+                        <div class="allocation-icon" style="background: ${allocation.color}">
+                            <i class="${allocation.icon}"></i>
+                        </div>
+                        <div class="allocation-details">
+                            <div class="allocation-name">${allocation.name}</div>
+                            <div class="allocation-percentage">
+                                ${allocation.type === 'percentage' 
+                                    ? `${allocation.percentage.toFixed(1)}% of income` 
+                                    : `$${allocation.fixedAmount.toFixed(2)} fixed`}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="allocation-bar">
+                        <div class="allocation-progress" style="width: ${progress}%; background: ${allocation.color}"></div>
+                    </div>
+                    <div class="allocation-amount">
+                        $${allocation.fixedAmount.toFixed(2)}
+                    </div>
+                `;
+                
+                allocationGrid.appendChild(allocationItem);
+            });
+            
+            // Save allocations
+            saveAllData();
+        }
+
+        // Adjust allocation via chat command
+        function adjustAllocation(categoryName, value, type) {
+            // Find category by name (fuzzy match)
+            let categoryKey = null;
+            const searchName = categoryName.toLowerCase();
+            
+            // Check exact matches first
+            for (const [key, allocation] of Object.entries(allocations)) {
+                if (allocation.name.toLowerCase().includes(searchName) || 
+                    key === searchName) {
+                    categoryKey = key;
+                    break;
+                }
+            }
+            
+            // Check common aliases
+            if (!categoryKey) {
+                const aliases = {
+                    'housing': 'rent',
+                    'home': 'rent',
+                    'mortgage': 'rent',
+                    'food': 'essentials',
+                    'groceries': 'essentials',
+                    'eating': 'entertainment',
+                    'dining': 'entertainment',
+                    'fun': 'entertainment',
+                    'bills': 'utilities',
+                    'electric': 'utilities',
+                    'medical': 'health',
+                    'doctor': 'health',
+                    'emergency': 'savings',
+                    'investment': 'savings'
+                };
+                
+                categoryKey = aliases[searchName];
+            }
+            
+            if (!categoryKey) {
+                return { success: false, message: `Category "${categoryName}" not found. Available categories: ${Object.values(allocations).map(a => a.name).join(', ')}` };
+            }
+            
+            const allocation = allocations[categoryKey];
+            const income = calculateTotalIncome();
+            
+            if (type === 'percentage') {
+                // Adjust percentage
+                allocation.percentage = parseFloat(value);
+                allocation.fixedAmount = income * (allocation.percentage / 100);
+                allocation.type = 'percentage';
+                
+                return { 
+                    success: true, 
+                    message: `✅ Adjusted ${allocation.name} to ${value}% ($${allocation.fixedAmount.toFixed(2)})` 
+                };
+            } else {
+                // Adjust fixed amount
+                allocation.fixedAmount = parseFloat(value);
+                allocation.percentage = income > 0 ? (allocation.fixedAmount / income) * 100 : 0;
+                allocation.type = 'fixed';
+                
+                return { 
+                    success: true, 
+                    message: `✅ Adjusted ${allocation.name} to $${value} (${allocation.percentage.toFixed(1)}% of income)` 
+                };
+            }
+        }
+
+        // Add new category
+        function addNewCategory(name, value, type = 'percentage', icon = 'fas fa-tag', color = '#a0aec0') {
+            const key = name.toLowerCase().replace(/[^a-z0-9]+/g, '_');
+            const income = calculateTotalIncome();
+            
+            allocations[key] = {
+                name: name,
+                percentage: type === 'percentage' ? parseFloat(value) : (income > 0 ? (parseFloat(value) / income) * 100 : 0),
+                fixedAmount: type === 'fixed' ? parseFloat(value) : (income * parseFloat(value) / 100),
+                type: type,
+                icon: icon,
+                color: color,
+                spent: 0
+            };
+            
+            updateAllocationDisplay();
+            return { success: true, message: `✅ Added new category: ${name} with ${type === 'percentage' ? value + '%' : '$' + value} allocation` };
+        }
+
+        // ============================================
+        // AI INSIGHTS & ANALYSIS
+        // ============================================
+
+        // Generate AI insights
+        function generateAIInsights() {
+            const analysisContent = document.getElementById('analysisContent');
+            const income = calculateTotalIncome();
+            const expenses = calculateTotalExpenses();
+            const balance = income - expenses;
+            const savings = calculateCategoryTotal('savings');
+            
+            analysisContent.innerHTML = '';
+            
+            if (transactions.length === 0) {
+                analysisContent.innerHTML = `
+                    <div class="insight-item info">
+                        <div class="insight-header">
+                            <div class="insight-icon" style="background: linear-gradient(135deg, #4299e1 0%, #3182ce 100%);">
+                                <i class="fas fa-lightbulb"></i>
+                            </div>
+                            <h4>Welcome to Bloom Budget!</h4>
+                        </div>
+                        <div class="insight-content">
+                            Start by adding your income and expenses. I'll provide personalized insights to help you manage your money better.
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+            
+            let insights = [];
+            
+            // Savings insight
+            const savingsRate = income > 0 ? (savings / income) * 100 : 0;
+            if (savingsRate >= 10) {
+                insights.push({
+                    type: 'positive',
+                    title: 'Excellent Savings Rate',
+                    content: `You're saving ${savingsRate.toFixed(1)}% of your income automatically. This is a healthy rate for financial security.`,
+                    icon: 'fas fa-trophy'
+                });
+            } else if (savingsRate > 0) {
+                insights.push({
+                    type: 'warning',
+                    title: 'Low Savings Rate',
+                    content: `You're saving only ${savingsRate.toFixed(1)}% of your income. Aim for at least 10% for better financial security.`,
+                    icon: 'fas fa-exclamation-triangle'
+                });
+            }
+            
+            // Spending insight
+            const spendingRatio = income > 0 ? (expenses / income) * 100 : 0;
+            if (spendingRatio > 90) {
+                insights.push({
+                    type: 'danger',
+                    title: 'High Spending Ratio',
+                    content: `You're spending ${spendingRatio.toFixed(1)}% of your income. Consider reducing expenses or increasing income.`,
+                    icon: 'fas fa-exclamation-circle'
+                });
+            }
+            
+            // Balance insight
+            if (balance > 0) {
+                const dailyBudget = balance / 30;
+                insights.push({
+                    type: 'positive',
+                    title: 'Positive Cash Flow',
+                    content: `You have $${balance.toFixed(2)} remaining this month. That's $${dailyBudget.toFixed(2)} per day for the rest of the month.`,
+                    icon: 'fas fa-check-circle'
+                });
+            } else if (balance < 0) {
+                insights.push({
+                    type: 'danger',
+                    title: 'Negative Balance',
+                    content: `You're spending $${Math.abs(balance).toFixed(2)} more than you earn. Review your expenses immediately.`,
+                    icon: 'fas fa-exclamation-triangle'
+                });
+            }
+            
+            // Transaction count insight
+            if (transactions.length < 5) {
+                insights.push({
+                    type: 'info',
+                    title: 'Track More Transactions',
+                    content: `You've recorded ${transactions.length} transactions. Track all income and expenses for better insights.`,
+                    icon: 'fas fa-clipboard-list'
+                });
+            }
+            
+            // Add insights to analysis section
+            insights.forEach(insight => {
+                const insightElement = document.createElement('div');
+                insightElement.className = `insight-item ${insight.type}`;
+                
+                const iconColor = getInsightColor(insight.type);
+                
+                insightElement.innerHTML = `
+                    <div class="insight-header">
+                        <div class="insight-icon" style="background: ${iconColor}">
+                            <i class="${insight.icon}"></i>
+                        </div>
+                        <h4>${insight.title}</h4>
+                    </div>
+                    <div class="insight-content">
+                        ${insight.content}
+                    </div>
+                `;
+                
+                analysisContent.appendChild(insightElement);
+            });
+        }
+
+        // Get insight color
+        function getInsightColor(type) {
+            const colors = {
+                positive: 'linear-gradient(135deg, #48bb78 0%, #38a169 100%)',
+                warning: 'linear-gradient(135deg, #f6ad55 0%, #ed8936 100%)',
+                danger: 'linear-gradient(135deg, #f56565 0%, #e53e3e 100%)',
+                info: 'linear-gradient(135deg, #4299e1 0%, #3182ce 100%)'
+            };
+            return colors[type] || colors.info;
+        }
+
+        // ============================================
+        // CHAT SYSTEM
+        // ============================================
+
+        // Add message to chat
+        function addMessage(text, sender, isAI = false) {
+            const chatMessages = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${isAI ? 'ai' : sender}`;
+            
+            const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            
+            // Convert markdown-like formatting
+            const formattedText = text
+                .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                .replace(/\n/g, '<br>');
+            
+            messageDiv.innerHTML = `
+                <p>${formattedText}</p>
+                <div class="message-time">${time}</div>
+            `;
+            
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        // Add system message
+        function addSystemMessage(text) {
+            const chatMessages = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message system';
+            
+            const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            
+            const formattedText = text
+                .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                .replace(/\n/g, '<br>');
+            
+            messageDiv.innerHTML = `
+                <p>${formattedText}</p>
+                <div class="message-time">${time}</div>
+            `;
+            
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        // Process chat command
+        function processChatCommand(command) {
+            command = command.toLowerCase().trim();
+            
+            // Check for reset commands first
+            if (command.includes('reset') || command.includes('clear') || command.includes('help reset') || command.includes('sample data')) {
+                processResetCommand(command);
+                return;
+            }
+            
+            // Show typing indicator
+            showTypingIndicator();
+            
+            setTimeout(() => {
+                removeTypingIndicator();
+                let response = '';
+                
+                // 1. ADD TRANSACTION COMMANDS
+                if (command.match(/add\s+\$?(\d+(\.\d{2})?)\s+(income|salary|revenue)/i)) {
+                    const match = command.match(/add\s+\$?(\d+(\.\d{2})?)\s+(income|salary|revenue)/i);
+                    const amount = parseFloat(match[1]);
+                    const description = match[3] === 'income' ? 'Added via chat' : match[3];
+                    
+                    addTransaction('income', 'salary', amount, `${description} via chat`);
+                    response = `✅ Added $${amount.toFixed(2)} income. Your total income is now $${calculateTotalIncome().toFixed(2)}`;
+                }
+                else if (command.match(/add\s+\$?(\d+(\.\d{2})?)\s+(expense|spent|cost)\s+(?:for\s+)?(.+)/i)) {
+                    const match = command.match(/add\s+\$?(\d+(\.\d{2})?)\s+(expense|spent|cost)\s+(?:for\s+)?(.+)/i);
+                    const amount = parseFloat(match[1]);
+                    const description = match[4] || 'Expense via chat';
+                    
+                    // Try to guess category from description
+                    let category = 'other';
+                    const desc = description.toLowerCase();
+                    if (desc.includes('rent') || desc.includes('housing')) category = 'rent';
+                    else if (desc.includes('food') || desc.includes('grocery') || desc.includes('meal')) category = 'essentials';
+                    else if (desc.includes('electric') || desc.includes('water') || desc.includes('internet')) category = 'utilities';
+                    else if (desc.includes('health') || desc.includes('medical') || desc.includes('doctor')) category = 'health';
+                    else if (desc.includes('entertain') || desc.includes('movie') || desc.includes('dining')) category = 'entertainment';
+                    else if (desc.includes('save')) category = 'savings';
+                    
+                    addTransaction('expense', category, amount, description);
+                    response = `✅ Added $${amount.toFixed(2)} expense for ${description}.`;
+                }
+                
+                // 2. ADJUST ALLOCATION COMMANDS
+                else if (command.match(/(adjust|set|change)\s+(\w+)\s+to\s+\$?(\d+(\.\d{2})?)/i)) {
+                    const match = command.match(/(adjust|set|change)\s+(\w+)\s+to\s+\$?(\d+(\.\d{2})?)/i);
+                    const category = match[2];
+                    const value = parseFloat(match[3]);
+                    const type = 'amount'; // Default to amount
+                    
+                    const result = adjustAllocation(category, value, type);
+                    response = result.message;
+                    
+                    if (result.success) {
+                        updateAllocationDisplay();
+                        generateAIInsights();
+                    }
+                }
+                else if (command.match(/(adjust|set|change)\s+(\w+)\s+to\s+(\d+(\.\d{1,2})?)\s*%/i)) {
+                    const match = command.match(/(adjust|set|change)\s+(\w+)\s+to\s+(\d+(\.\d{1,2})?)\s*%/i);
+                    const category = match[2];
+                    const value = parseFloat(match[3]);
+                    const type = 'percentage';
+                    
+                    const result = adjustAllocation(category, value, type);
+                    response = result.message;
+                    
+                    if (result.success) {
+                        updateAllocationDisplay();
+                        generateAIInsights();
+                    }
+                }
+                
+                // 3. ADD NEW CATEGORY
+                else if (command.match(/(add|create)\s+(?:a\s+)?(?:new\s+)?category\s+(?:for\s+)?(\w+)(?:\s+with\s+\$?(\d+(\.\d{2})?))?/i)) {
+                    const match = command.match(/(add|create)\s+(?:a\s+)?(?:new\s+)?category\s+(?:for\s+)?(\w+)(?:\s+with\s+\$?(\d+(\.\d{2})?))?/i);
+                    const name = match[2];
+                    const value = match[3] ? parseFloat(match[3]) : 5;
+                    const type = 'percentage';
+                    
+                    const result = addNewCategory(name, value, type);
+                    response = result.message;
+                    
+                    if (result.success) {
+                        updateAllocationDisplay();
+                        generateAIInsights();
+                    }
+                }
+                
+                // 4. SHOW COMMANDS
+                else if (command.match(/(show|display|view)\s+(summary|overview)/i)) {
+                    const income = calculateTotalIncome();
+                    const expenses = calculateTotalExpenses();
+                    const balance = income - expenses;
+                    
+                    response = `📊 **Financial Summary:**\n\n`;
+                    response += `• Total Income: $${income.toFixed(2)}\n`;
+                    response += `• Total Expenses: $${expenses.toFixed(2)}\n`;
+                    response += `• Current Balance: $${balance.toFixed(2)}\n`;
+                    response += `• Savings: $${calculateCategoryTotal('savings').toFixed(2)}\n`;
+                    response += `• Daily Budget: $${(balance/30).toFixed(2)}\n\n`;
+                    
+                    if (balance > 0) {
+                        response += `💡 **Tip:** You're managing your money well!`;
+                    } else {
+                        response += `⚠️ **Alert:** You're spending more than you earn. Review expenses.`;
+                    }
+                }
+                else if (command.match(/(show|display|view)\s+allocations?/i)) {
+                    response = `📈 **Current Allocations:**\n\n`;
+                    
+                    Object.values(allocations).forEach(allocation => {
+                        response += `• **${allocation.name}**: ${allocation.type === 'percentage' ? allocation.percentage.toFixed(1) + '%' : '$' + allocation.fixedAmount.toFixed(2)}\n`;
+                        response += `  Amount: $${allocation.fixedAmount.toFixed(2)}\n\n`;
+                    });
+                }
+                
+                // 5. ANALYZE COMMANDS
+                else if (command.match(/(analyze|analysis|insight)/i)) {
+                    generateAIInsights();
+                    response = "📊 I've analyzed your finances. Check the 'Smart Analysis' section for detailed insights!";
+                }
+                
+                // 6. AUTO-ALLOCATE
+                else if (command.match(/(auto[-\s]?allocate|distribute)/i)) {
+                    autoAllocateIncome();
+                    response = "💰 Income auto-allocated across all categories! Check the allocation section to see the distribution.";
+                }
+                
+                // 7. HELP COMMAND
+                else if (command.match(/help|what can you do/i)) {
+                    response = "🤖 **I can help you with:**\n\n";
+                    response += "**Transactions:**\n";
+                    response += "• `Add $500 income` - Add income\n";
+                    response += "• `Add $200 expense for groceries` - Add expense\n";
+                    response += "• `Show summary` - Financial overview\n\n";
+                    response += "**Allocations:**\n";
+                    response += "• `Adjust rent to $1500` - Change allocation\n";
+                    response += "• `Set savings to 15%` - Change percentage\n";
+                    response += "• `Add new category for transportation`\n";
+                    response += "• `Show allocations` - View distribution\n\n";
+                    response += "**Reset Options:**\n";
+                    response += "• `reset all` - Clear all data\n";
+                    response += "• `reset transactions` - Clear only transactions\n";
+                    response += "• `reset allocations` - Reset allocations\n";
+                    response += "• `load sample data` - Load demo data\n\n";
+                    response += "**Analysis:**\n";
+                    response += "• `Analyze spending` - Get insights\n";
+                    response += "• `Auto-allocate` - Distribute income\n";
+                    response += "• `Optimize budget` - Smart suggestions";
+                }
+                
+                // 8. GREETINGS
+                else if (command.match(/hello|hi|hey|greetings/i)) {
+                    response = "Hello! 👋 I'm Bloom, your AI budgeting assistant. I can help you track expenses, adjust allocations, and analyze your finances. Try saying 'help' to see what I can do!";
+                }
+                
+                // 9. DEFAULT RESPONSE
+                else {
+                    response = "I'm not quite sure I understand. 🤔 Try one of these:\n\n";
+                    response += "• `Add $500 income`\n";
+                    response += "• `Add $200 expense for groceries`\n";
+                    response += "• `Adjust rent to $1500`\n";
+                    response += "• `Show summary`\n";
+                    response += "• `Reset all` - to start fresh\n";
+                    response += "• `Help` - for more options";
+                }
+                
+                addMessage(response, 'assistant');
+                
+            }, 1000);
+        }
+
+        // Show typing indicator
+        function showTypingIndicator() {
+            const chatMessages = document.getElementById('chatMessages');
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'message assistant';
+            typingDiv.id = 'typingIndicator';
+            typingDiv.innerHTML = `
+                <p><span class="loading"></span> Bloom is thinking...</p>
+            `;
+            chatMessages.appendChild(typingDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        // Remove typing indicator
+        function removeTypingIndicator() {
+            const typingIndicator = document.getElementById('typingIndicator');
+            if (typingIndicator) {
+                typingIndicator.remove();
+            }
+        }
+
+        // ============================================
+        // TRANSACTION FUNCTIONS
+        // ============================================
+
+        // Add transaction
+        function addTransaction(type, category, amount, description) {
+            const transaction = {
+                id: Date.now(),
+                type: type,
+                category: category,
+                amount: amount,
+                description: description,
+                date: new Date().toISOString().split('T')[0]
+            };
+            
+            transactions.push(transaction);
+            
+            // Update UI
+            updateFinancialOverview();
+            loadTransactions();
+            updateAllocationDisplay();
+            generateAIInsights();
+            saveAllData();
+            
+            return transaction;
+        }
+
+        // Auto-allocate income
+        function autoAllocateIncome() {
+            const income = calculateTotalIncome();
+            
+            // Update allocation amounts based on current income
+            updateAllocationAmounts(income);
+            
+            // Create allocation transactions
+            Object.entries(allocations).forEach(([key, allocation]) => {
+                if (allocation.fixedAmount > 0) {
+                    // Add as expense transaction for tracking
+                    const transaction = {
+                        id: Date.now() + Math.random(),
+                        type: 'expense',
+                        category: key,
+                        amount: allocation.fixedAmount,
+                        description: `Auto-allocated: ${allocation.name}`,
+                        date: new Date().toISOString().split('T')[0]
+                    };
+                    
+                    // Check if this allocation already exists
+                    const existing = transactions.find(t => 
+                        t.description === transaction.description && 
+                        t.date === transaction.date
+                    );
+                    
+                    if (!existing) {
+                        transactions.push(transaction);
+                    }
+                }
+            });
+            
+            // Update UI
+            updateFinancialOverview();
+            loadTransactions();
+            updateAllocationDisplay();
+            generateAIInsights();
+            saveAllData();
+        }
+
+        // ============================================
+        // EVENT LISTENERS
+        // ============================================
+
+        // Setup event listeners
+        function setupEventListeners() {
+            // Chat input
+            document.getElementById('sendBtn').addEventListener('click', sendMessage);
+            document.getElementById('chatInput').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') sendMessage();
+            });
+            
+            // Transaction modal
+            document.getElementById('addTransactionBtn').addEventListener('click', openModal);
+            document.getElementById('closeModal').addEventListener('click', closeModal);
+            
+            // Reset buttons
+            document.getElementById('resetAllBtn').addEventListener('click', function() {
+                openResetModal('all');
+            });
+            
+            document.getElementById('resetTransBtn').addEventListener('click', function() {
+                openResetModal('transactions');
+            });
+            
+            // Reset modal
+            document.getElementById('closeResetModal').addEventListener('click', closeResetModal);
+            document.getElementById('cancelReset').addEventListener('click', closeResetModal);
+            
+            document.getElementById('confirmReset').addEventListener('click', function() {
+                if (!document.getElementById('resetConfirmation').checked) {
+                    alert("Please confirm that you understand this will delete your data.");
+                    return;
+                }
+                
+                const resetType = document.querySelector('input[name="resetType"]:checked').value;
+                
+                switch(resetType) {
+                    case 'all':
+                        resetAllData();
+                        break;
+                    case 'transactions':
+                        resetTransactions();
+                        break;
+                    case 'allocations':
+                        resetAllocations();
+                        break;
+                }
+                
+                closeResetModal();
+            });
+            
+            // Close reset modal when clicking outside
+            document.getElementById('resetModal').addEventListener('click', function(e) {
+                if (e.target === this) closeResetModal();
+            });
+            
+            // Quick action buttons
+            document.getElementById('addIncomeBtn').addEventListener('click', function() {
+                document.getElementById('modalTitle').textContent = 'Add Income';
+                document.querySelector('input[name="transactionType"][value="income"]').checked = true;
+                openModal();
+            });
+            
+            document.getElementById('addExpenseBtn').addEventListener('click', function() {
+                document.getElementById('modalTitle').textContent = 'Add Expense';
+                document.querySelector('input[name="transactionType"][value="expense"]').checked = true;
+                openModal();
+            });
+            
+            document.getElementById('analyzeBtn').addEventListener('click', function() {
+                generateAIInsights();
+                addMessage("📊 Analyzing your spending patterns... Check the analysis section for insights!", 'assistant');
+            });
+            
+            document.getElementById('forecastBtn').addEventListener('click', function() {
+                const income = calculateTotalIncome();
+                const expenses = calculateTotalExpenses();
+                const monthlySavings = income - expenses;
+                const sixMonthSavings = monthlySavings * 6;
+                
+                addMessage(`📈 **6-Month Forecast:** Based on your current income and spending, you could save approximately $${sixMonthSavings.toFixed(2)} in the next 6 months if you maintain your current savings rate!`, 'assistant');
+            });
+            
+            document.getElementById('optimizeBtn').addEventListener('click', function() {
+                // Simple optimization: increase savings if possible
+                if (allocations.savings && allocations.savings.percentage < 15) {
+                    allocations.savings.percentage = 15;
+                    updateAllocationAmounts(calculateTotalIncome());
+                    updateAllocationDisplay();
+                    addMessage("✨ **Budget Optimized:** I've increased your savings allocation to 15% (recommended minimum for financial security).", 'assistant');
+                } else {
+                    addMessage("💡 **Budget Status:** Your allocations already look well-optimized! Your savings rate is healthy.", 'assistant');
+                }
+            });
+            
+            document.getElementById('autoAllocateBtn').addEventListener('click', function() {
+                autoAllocateIncome();
+                addMessage("✅ Income auto-allocated across all budget categories! Check the transactions and allocation sections.", 'assistant');
+            });
+            
+            // Form submission
+            document.getElementById('transactionForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const type = document.querySelector('input[name="transactionType"]:checked').value;
+                const category = document.getElementById('transactionCategory').value;
+                const amount = parseFloat(document.getElementById('transactionAmount').value);
+                const description = document.getElementById('transactionDescription').value;
+                const date = document.getElementById('transactionDate').value;
+                const autoAllocate = document.getElementById('autoAllocateCheckbox').checked;
+                
+                if (!amount || amount <= 0) {
+                    alert("Please enter a valid amount");
+                    return;
+                }
+                
+                // Add transaction
+                const transaction = addTransaction(type, category, amount, description);
+                
+                // Auto-allocate if it's income and checkbox is checked
+                if (type === 'income' && autoAllocate) {
+                    setTimeout(autoAllocateIncome, 500);
+                }
+                
+                // Close modal and show message
+                closeModal();
+                addMessage(`✅ Added ${type}: ${description} - $${amount.toFixed(2)}`, 'assistant');
+                
+                // Reset form
+                this.reset();
+                document.getElementById('transactionDate').valueAsDate = new Date();
+            });
+            
+            // Close modal when clicking outside
+            document.getElementById('transactionModal').addEventListener('click', function(e) {
+                if (e.target === this) closeModal();
+            });
+        }
+
+        // Open modal
+        function openModal() {
+            document.getElementById('transactionModal').style.display = 'flex';
+        }
+
+        // Close modal
+        function closeModal() {
+            document.getElementById('transactionModal').style.display = 'none';
+        }
+
+        // Send message
+        function sendMessage() {
+            const chatInput = document.getElementById('chatInput');
+            const message = chatInput.value.trim();
+            
+            if (!message) return;
+            
+            // Add user message
+            addMessage(message, 'user');
+            chatInput.value = '';
+            
+            // Check if we're in a reset confirmation state
+            if (resetState.pending && resetState.confirmationRequired) {
+                processResetCommand(message);
+            } else {
+                // Process command
+                processChatCommand(message);
+            }
+        }
+
+        // Initialize with sample data if empty
+        setTimeout(() => {
+            if (transactions.length === 0) {
+                // Show option to load sample data
+                setTimeout(() => {
+                    addSystemMessage("💡 **Get Started:** You can add your own transactions or type 'load sample data' to see a demonstration.");
+                }, 2000);
+            }
+        }, 500);
+    </script>
+</body>
+</html>
